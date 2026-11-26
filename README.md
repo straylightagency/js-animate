@@ -165,18 +165,16 @@ import { domAnimate } from '@straylightagency/animate';
 
 const element = document.querySelector('.box');
 
-const animation = domAnimate({
-    element,
-
-    keyframes: [
-        { opacity: 0, transform: 'translateY(30px)' },
-        { opacity: 1, transform: 'translateY(0)' },
-    ],
-
-    duration: 600,
-    easing: 'ease-out',
-    autoplay: true,
-});
+const animation = domAnimate( element, {
+        keyframes: [
+            { opacity: 0, transform: 'translateY(30px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+        ],
+    
+        duration: 600,
+        easing: 'ease-out',
+        autoplay: true,
+    });
 ```
 
 The `keyframes` property follows the browser's [Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API) format.
@@ -195,17 +193,16 @@ You can animate CSS properties such as:
 Set `autoplay` to `false` when you want to prepare an animation without starting it immediately.
 
 ```javascript
-const animation = domAnimate({
-    element: document.querySelector('.panel'),
-
-    keyframes: [
-        { opacity: 0 },
-        { opacity: 1 },
-    ],
-
-    duration: 500,
-    autoplay: false,
-});
+const animation = domAnimate( 
+    document.querySelector('.panel'), {
+        keyframes: [
+            { opacity: 0 },
+            { opacity: 1 },
+        ],
+    
+        duration: 500,
+        autoplay: false,
+    });
 
 animation.start();
 ```
@@ -220,15 +217,14 @@ Pre-configured animation factories designed to drop directly into timelines or r
 import { fadeShow, slideShow, sequence } from "@straylightagency/animate";
 
 const seq = sequence([
-    fadeShow({
-        element: document.querySelector('.box'),
+    fadeShow( document.querySelector('.box'), {
         duration: 1_000,
         onComplete: () => {
             console.log( 'Animation Complete' )
         }
     }),
-    slideShow({
-        element: document.querySelector('.box2'),
+    
+    slideShow( document.querySelector('.box2'), {
         duration: 600,
     })
 ]);
@@ -237,16 +233,16 @@ seq.resume();
 ```
 
 Available helpers functions : 
-- `fadeShow(config)`
-- `fadeHide(config)`
-- `fadeTo(config)`
-- `fadeToggle(config)`
-- `slideShow(config)`
-- `slideHide(config)`
-- `slideToggle(config)`
-- `scaleShow(config)`
-- `scaleHide(config)`
-- `scaleToggle(config)`
+- `fadeShow(element, config)`
+- `fadeHide(element, config)`
+- `fadeTo(element, config)`
+- `fadeToggle(element, config)`
+- `slideShow(element, config)`
+- `slideHide(element, config)`
+- `slideToggle(element, config)`
+- `scaleShow(element, config)`
+- `scaleHide(element, config)`
+- `scaleToggle(element, config)`
 
 ## Playback controls
 

@@ -48,8 +48,8 @@ export function animate(config) {
  * @param {{}} config
  * @returns {DomAnimation}
  */
-export function domAnimate(config) {
-    return new DomAnimation(config);
+export function domAnimate(element, config) {
+    return new DomAnimation(Object.assign({element}, config));
 }
 
 /**
@@ -139,18 +139,23 @@ export function stagger(targets, createAnimation, staggerDelay, from) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
  * @param {string} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @returns {DomAnimation}
  */
-export function fadeShow(config = {}) {
-    const {onStart = () => {}} = config;
+export function fadeShow(element, config = {}) {
+    const {
+        duration = 300,
+        easing = 'linear',
+        display = 'block',
+        onStart = () => {}
+    } = config;
 
-    return new DomAnimation(Object.assign({}, config, {
+    return new DomAnimation(Object.assign({element}, config, {
         keyframes: [
             { opacity: 0 },
             { opacity: 1 }
@@ -165,19 +170,21 @@ export function fadeShow(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
-export function fadeHide(config = {}) {
-    const {onComplete = () => {}} = config;
+export function fadeHide(element, config = {}) {
+    const {
+        duration = 300,
+        easing = 'linear',
+        onComplete = () => {},
+    } = config;
 
-    return new DomAnimation(Object.assign({}, config, {
-        easing,
+    return new DomAnimation(Object.assign({element}, config, {
         keyframes: [
             { opacity: 1 },
             { opacity: 0 }
@@ -194,9 +201,9 @@ export function fadeHide(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {number} [config.opacity=1]
  * @param {string} [config.easing='linear']
  * @param {string} [config.display='block']
@@ -204,12 +211,21 @@ export function fadeHide(config = {}) {
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
-export function fadeTo(config = {}) {
-    const {element, opacity = 1, display = 'block', onStart = () => {}, onComplete = () => {}} = config;
+export function fadeTo(element, config = {}) {
+    const {
+        element,
+        duration = 300,
+        opacity = 1,
+        easing = 'linear',
+        display = 'block',
+        onStart = () => {},
+        onComplete = () => {}
+    } = config;
+
     const styles = getComputedStyle(element);
     const currentOpacity = parseFloat(styles.opacity) || 1;
 
-    return new DomAnimation(config, {
+    return new DomAnimation( Object.assign({element}, config), {
         keyframes: [
             { opacity: currentOpacity },
             { opacity: opacity }
@@ -217,7 +233,7 @@ export function fadeTo(config = {}) {
         autoplay: false,
         onStart: () => {
             if (styles.display === 'none' && opacity > 0) {
-                element.style.display = 'block';
+                element.style.display = display;
             }
 
             onStart(anim);
@@ -233,17 +249,24 @@ export function fadeTo(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
  * @param {string} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
-export function fadeToggle(config = {}) {
-    const {element, display = 'block'} = config;
+export function fadeToggle(element, config = {}) {
+    const {
+        duration = 300,
+        easing = 'linear',
+        display = 'block',
+        onStart = () => {},
+        onComplete = () => {}
+    } = config;
+
     const style = getComputedStyle(element);
     const isHidden = style.display === 'none' || parseFloat(style.opacity) === 0;
 
@@ -252,8 +275,8 @@ export function fadeToggle(config = {}) {
     }
 
     const animation = isHidden
-        ? fadeShow(Object.assign({}, config))
-        : fadeHide(Object.assign({}, config));
+        ? fadeShow(Object.assign({element}, config))
+        : fadeHide(Object.assign({element}, config));
 
     element._currentAnimation = animation;
 
@@ -266,23 +289,31 @@ export function fadeToggle(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
  * @param {string} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
-export function slideShow(config = {}) {
-    const {element, display = 'block', onStart = () => {}, onComplete = () => {}} = config;
+export function slideShow(element, config = {}) {
+    const {
+        element,
+        duration = 300,
+        easing = 'linear',
+        display = 'block',
+        onStart = () => {},
+        onComplete = () => {}
+    } = config;
+
     const styles = getComputedStyle(element);
     const targetHeight = getElementSizing(element).height;
     const paddingTop = parseFloat(styles.paddingTop) || 0;
     const paddingBottom = parseFloat(styles.paddingBottom) || 0;
 
-    return new DomAnimation(Object.assign({}, config, {
+    return new DomAnimation(Object.assign({element}, config, {
         keyframes: [
             {
                 height: '0px',
@@ -300,6 +331,7 @@ export function slideShow(config = {}) {
         autoplay: false,
         onStart: (anim) => {
             element.style.display = display;
+
             onStart(anim);
         },
         onComplete: (anim) => {
@@ -316,22 +348,26 @@ export function slideShow(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
-export function slideHide(config = {}) {
-    const {element, onComplete = () => {}} = config;
+export function slideHide(element, config = {}) {
+    const {
+        duration = 300,
+        easing = 'linear',
+        onComplete = () => {}
+    } = config;
+
     const styles = getComputedStyle(element);
     const currentHeight = element.getBoundingClientRect().height;
     const paddingTop = parseFloat(styles.paddingTop) || 0;
     const paddingBottom = parseFloat(styles.paddingBottom) || 0;
 
-    return new DomAnimation(Object.assign({}, config,{
+    return new DomAnimation(Object.assign({element}, config,{
         keyframes: [
             {
                 height: `${currentHeight}px`,
@@ -362,17 +398,24 @@ export function slideHide(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
  * @param {string} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
-export function slideToggle(config = {}) {
-    const {element, display = 'block'} = config;
+export function slideToggle(element, config = {}) {
+    const {
+        duration = 300,
+        easing = 'linear',
+        display = 'block',
+        onStart = () => {},
+        onComplete = () => {}
+    } = config;
+
     const style = getComputedStyle(element);
     const isHidden = style.display === 'none';
 
@@ -381,8 +424,8 @@ export function slideToggle(config = {}) {
     }
 
     const animation = isHidden
-        ? slideShow(Object.assign({}, config))
-        : slideHide(Object.assign({}, config));
+        ? slideShow(Object.assign({element}, config))
+        : slideHide(Object.assign({element}, config));
 
     element._currentAnimation = animation;
 
@@ -395,18 +438,23 @@ export function slideToggle(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
  * @param {string} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @returns {DomAnimation}
  */
-export function scaleShow(config = {}) {
-    const {onStart = () => {}} = config;
+export function scaleShow(element, config = {}) {
+    const {
+        duration = 300,
+        easing = 'linear',
+        display = 'block',
+        onStart = () => {},
+    } = config;
 
-    return new DomAnimation(Object.assign({}, config,{
+    return new DomAnimation(Object.assign({element}, config,{
         keyframes: [
             { scale: '0', opacity: '0' },
             { scale: '1', opacity: '1' }
@@ -420,17 +468,21 @@ export function scaleShow(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
-export function scaleHide(config = {}) {
-    const {onComplete = () => {}} = config;
+export function scaleHide(element, config = {}) {
+    const {
+        duration = 300,
+        easing = 'linear',
+        onComplete = () => {}
+    } = config;
 
-    return new DomAnimation(Object.assign({}, config, {
+    return new DomAnimation(Object.assign({element}, config, {
         keyframes: [
             { scale: '1', opacity: '1' },
             { scale: '0', opacity: '0' }
@@ -447,17 +499,24 @@ export function scaleHide(config = {}) {
 }
 
 /**
+ * @param {Element} element
  * @param {{}} config
- * @param {Element} config.element
- * @param {number} config.duration
+ * @param {number} [config.duration=300]
  * @param {string} [config.easing='linear']
  * @param {string} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
-export function scaleToggle(config = {}) {
-    const {element, display = 'block'} = config;
+export function scaleToggle(element, config = {}) {
+    const {
+        duration = 300,
+        easing = 'linear',
+        display = 'block',
+        onStart = () => {},
+        onComplete = () => {},
+    } = config;
+
     const style = getComputedStyle(element);
     const isHidden = style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0';
 
@@ -466,8 +525,8 @@ export function scaleToggle(config = {}) {
     }
 
     const animation = isHidden
-        ? scaleShow(Object.assign({}, config))
-        : scaleHide(Object.assign({}, config));
+        ? scaleShow(Object.assign({element}, config))
+        : scaleHide(Object.assign({element}, config));
 
     element._currentAnimation = animation;
 
