@@ -213,7 +213,6 @@ export function fadeHide(element, config = {}) {
  */
 export function fadeTo(element, config = {}) {
     const {
-        element,
         duration = 300,
         opacity = 1,
         easing = 'linear',
