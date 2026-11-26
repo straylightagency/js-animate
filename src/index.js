@@ -300,7 +300,6 @@ export function fadeToggle(element, config = {}) {
  */
 export function slideShow(element, config = {}) {
     const {
-        element,
         duration = 300,
         easing = 'linear',
         display = 'block',
