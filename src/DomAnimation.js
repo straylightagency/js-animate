@@ -81,6 +81,8 @@ export default class DomAnimation extends Playable {
      * @return {Playable|Promise}
      */
     start() {
+        console.log( this.element )
+
         if (this.running) {
             this.abort();
         }

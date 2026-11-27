@@ -151,7 +151,7 @@ export function fadeShow(element, config = {}) {
         onComplete = () => {}
     } = config;
 
-    return domAnimate(element, Object.assign({duration, easing}, config, {
+    return domAnimate(element, Object.assign({autoplay, duration, easing}, config, {
         keyframes: [
             { opacity: 0 },
             { opacity: 1 }
@@ -164,6 +164,8 @@ export function fadeShow(element, config = {}) {
             onStart(anim);
         },
         onComplete: anim => {
+            element.style.opacity = '1';
+
             anim.waapiAnimation.cancel();
 
             if (activeAnimations.get(element) === anim) {
@@ -194,7 +196,7 @@ export function fadeHide(element, config = {}) {
         onComplete = () => {}
     } = config;
 
-    return domAnimate(element, Object.assign({duration, easing}, config, {
+    return domAnimate(element, Object.assign({autoplay, duration, easing}, config, {
         keyframes: [
             { opacity: 1 },
             { opacity: 0 }
@@ -206,6 +208,7 @@ export function fadeHide(element, config = {}) {
         },
         onComplete: anim => {
             if (anim.direction === 'normal') {
+                element.style.opacity = '0';
                 element.style.display = 'none';
             }
 
@@ -252,7 +255,7 @@ export function fadeTo(element, config = {}) {
         : 1;
 
     return new DomAnimation( Object.assign({element}, {
-        duration, easing,
+        autoplay, duration, easing,
     }, config, {
         keyframes: [
             { opacity: currentOpacity },
@@ -269,6 +272,7 @@ export function fadeTo(element, config = {}) {
         },
         onComplete: anim => {
             if (anim.direction === 'normal' && opacity <= 0) {
+                element.style.opacity = '0';
                 element.style.display = 'none';
             }
 

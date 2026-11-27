@@ -26,6 +26,20 @@ export default class Sequence extends Playable {
     }
 
     /**
+     * @param {Number} scale
+     * @returns {Sequence}
+     */
+    setTimeScale(scale) {
+        super.setTimeScale(scale);
+
+        for (const { item } of this.items) {
+            item.setTimeScale(this.timeScale);
+        }
+
+        return this;
+    }
+
+    /**
      * @param {Playable|{}} animation
      * @param {null|string|Number} position
      * @returns {Sequence}
@@ -84,22 +98,76 @@ export default class Sequence extends Playable {
     }
 
     /**
-     * @return void
-     */
-    recalculateDuration() {
-        this.duration = this.items.reduce((max, entry) => Math.max(max, entry.endTime), 0);
-    }
-
-    /**
      * @returns {any}
      */
     start() {
         this.recalculateDuration();
 
-        const startTime = this.direction === 'reverse' ? this.duration : 0;
+        for (const { item } of this.items) {
+            item.hasStarted = false;
+            item.hasCompleted = false;
+        }
+
+        const startTime = this.direction === 'reverse'
+            ? this.duration
+            : 0;
+
         this.to(startTime);
 
         return this.resume();
+    }
+
+    /**
+     * @param {Number} globalTime
+     */
+    evaluate(globalTime) {
+        const isReverse = this.direction === 'reverse';
+
+        const itemsToEvaluate = isReverse
+            ? [...this.items].reverse()
+            : this.items;
+
+        for (const { item, startTime, endTime } of itemsToEvaluate) {
+            const hasReachedStart = isReverse
+                ? globalTime <= endTime
+                : globalTime >= startTime;
+
+            if (hasReachedStart && !item.hasStarted) {
+                item.hasStarted = true;
+
+                if (typeof item.onStart === 'function') {
+                    item.onStart(item);
+                }
+            }
+
+            if (!isReverse) {
+                if (globalTime < startTime) {
+                    continue;
+                }
+
+                if (globalTime >= endTime) {
+                    if (!item.hasCompleted) {
+                        item.evaluate(item.duration);
+                        item.hasCompleted = true;
+                    }
+                } else {
+                    item.evaluate(globalTime - startTime);
+                }
+            } else {
+                if (globalTime > endTime) {
+                    continue;
+                }
+
+                if (globalTime <= startTime) {
+                    if (!item.hasCompleted) {
+                        item.evaluate(0);
+                        item.hasCompleted = true;
+                    }
+                } else {
+                    item.evaluate(globalTime - startTime);
+                }
+            }
+        }
     }
 
     /**
@@ -123,35 +191,9 @@ export default class Sequence extends Playable {
     }
 
     /**
-     * @param {Number} scale
-     * @returns {Sequence}
+     * @return void
      */
-    setTimeScale(scale) {
-        super.setTimeScale(scale);
-
-        for (const { item } of this.items) {
-            item.setTimeScale(this.timeScale);
-        }
-
-        return this;
-    }
-
-    /**
-     * @param {Number} globalTime
-     */
-    evaluate(globalTime) {
-        const itemsToEvaluate = this.direction === 'reverse'
-            ? [...this.items].reverse()
-            : this.items;
-
-        for (const { item, startTime, endTime } of itemsToEvaluate) {
-            if (globalTime >= startTime && globalTime <= endTime) {
-                item.evaluate(globalTime - startTime);
-            } else if (globalTime < startTime) {
-                item.evaluate(0);
-            } else if (globalTime > endTime) {
-                item.evaluate(item.duration);
-            }
-        }
+    recalculateDuration() {
+        this.duration = this.items.reduce((max, entry) => Math.max(max, entry.endTime), 0);
     }
 }
