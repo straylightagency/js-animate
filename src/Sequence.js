@@ -1,5 +1,5 @@
 import Playable from "./Playable.js";
-import DomAnimation from "./DomAnimation.js";
+import Animation from "./Animation.js";
 
 /**
  * Animation Sequence class
@@ -56,7 +56,7 @@ export default class Sequence extends Playable {
             item = animation;
             item.pause();
         } else {
-            item = new DomAnimation({ ...animation, autoplay: false });
+            item = new Animation({ ...animation, autoplay: false });
         }
 
         item.controlledBySequence = true;

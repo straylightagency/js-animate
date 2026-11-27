@@ -50,11 +50,19 @@ export default class DomAnimation extends Playable {
     constructor(config) {
         super(config);
 
-        const { element, keyframes, duration, easing = 'linear', autoplay = true } = config;
+        const {
+            element,
+            keyframes,
+            duration,
+            delay = 0,
+            easing = 'linear',
+            autoplay = true,
+        } = config;
 
         this.element = element;
         this.keyframes = keyframes;
         this.duration = duration;
+        this.delay = delay;
         this.easing = easing;
 
         this.initNativeAnimation();
@@ -62,6 +70,17 @@ export default class DomAnimation extends Playable {
         if (autoplay) {
             this.start();
         }
+    }
+
+    /**
+     * @return {Playable|Promise}
+     */
+    start() {
+        if (this.running) {
+            this.abort();
+        }
+
+        return super.start();
     }
 
     /**
@@ -197,24 +216,41 @@ export default class DomAnimation extends Playable {
      * @param {number} timeMs
      * @returns {DomAnimation}
      */
-    to(timeMs) {const effectiveTime = timeMs - this.delay;
+    to(timeMs) {
+        if (!Number.isFinite(timeMs)) {
+            throw new TypeError('Animation time must be a finite number.');
+        }
+
+        const effectiveTime = timeMs - this.delay;
         const previousTiming = this.timing;
 
-        this.timing = Math.max(0, Math.min(effectiveTime, this.duration));
+        this.timing = Math.max(
+            0,
+            Math.min(effectiveTime, this.duration)
+        );
 
         if (this.waapiAnimation) {
-            this.waapiAnimation.currentTime = Math.max(0, this.timing);
+            this.waapiAnimation.currentTime = this.timing;
         }
 
         if (typeof this.onUpdate === 'function' && effectiveTime >= 0) {
-            const progress = this.duration > 0 ? this.timing / this.duration : 1;
+            const progress = this.duration > 0
+                ? this.timing / this.duration
+                : 1;
+
             this.onUpdate(progress, this.timing, this);
         }
 
         if (this.controlledBySequence) {
             const isReverse = this.direction === 'reverse';
-            const reachedEnd = !isReverse && previousTiming < this.duration && this.timing >= this.duration;
-            const reachedStart = isReverse && previousTiming > 0 && this.timing <= 0;
+
+            const reachedEnd = !isReverse
+                && previousTiming < this.duration
+                && this.timing >= this.duration;
+
+            const reachedStart = isReverse
+                && previousTiming > 0
+                && this.timing <= 0;
 
             if (reachedEnd || reachedStart) {
                 if (typeof this.onComplete === 'function') {
@@ -243,6 +279,31 @@ export default class DomAnimation extends Playable {
      */
     evaluate(localTime) {
         this.to(localTime);
+    }
+
+    /**
+     * @return {Playable}
+     */
+    interrupt() {
+        if (this.waapiAnimation) {
+            const styles = getComputedStyle(this.element);
+
+            const properties = this.keyframes.reduce((result, frame) => {
+                Object.keys(frame).forEach(property => {
+                    result.add(property);
+                });
+
+                return result;
+            }, new Set());
+
+            properties.forEach(property => {
+                this.element.style[property] = styles[property];
+            });
+
+            this.waapiAnimation.cancel();
+        }
+
+        return super.abort();
     }
 
     /**

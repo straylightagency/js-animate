@@ -45,6 +45,7 @@ export function animate(config) {
 }
 
 /**
+ * @param {HTMLElement} element
  * @param {{}} config
  * @returns {DomAnimation}
  */
@@ -63,6 +64,7 @@ export function sequence(animations, config = {}) {
 
 /**
  * @param {[]} animations
+ * @param {{}} config
  * @returns {Parallel}
  */
 export function parallel(animations, config = {}) {
@@ -93,9 +95,9 @@ export function delay(playable, delayMs) {
         throw new Error("Argument `Playable` must be a Playable instance.");
     }
 
-    const containerSequence = new Sequence();
+    const playableSequence = new Sequence();
 
-    return new Sequence().add(playable, delayMs);
+    return playableSequence.add(playable, delayMs);
 }
 
 /**
@@ -113,10 +115,10 @@ export function stagger(targets, createAnimation, staggerDelay, from) {
         elements = [targets];
     }
 
-    const containerSequence = new Sequence();
+    const playableSequence = new Sequence();
     const length = elements.length;
 
-    if (length === 0) return containerSequence;
+    if (length === 0) return playableSequence;
 
     const centerIndex = (length - 1) / 2;
 
@@ -132,10 +134,10 @@ export function stagger(targets, createAnimation, staggerDelay, from) {
         }
 
         const playable = createAnimation(element, index);
-        containerSequence.add(playable, delay);
+        playableSequence.add(playable, delay);
     });
 
-    return containerSequence;
+    return playableSequence;
 }
 
 /**
@@ -155,13 +157,13 @@ export function fadeShow(element, config = {}) {
         onStart = () => {}
     } = config;
 
-    return new DomAnimation(Object.assign({element}, config, {
+    return domAnimate(element, Object.assign({duration, easing}, config, {
         keyframes: [
             { opacity: 0 },
             { opacity: 1 }
         ],
         autoplay: false,
-        onStart: (anim) => {
+        onStart: anim => {
             element.style.display = display;
 
             onStart(anim);
@@ -184,13 +186,13 @@ export function fadeHide(element, config = {}) {
         onComplete = () => {},
     } = config;
 
-    return new DomAnimation(Object.assign({element}, config, {
+    return domAnimate(element, Object.assign({duration, easing}, config, {
         keyframes: [
             { opacity: 1 },
             { opacity: 0 }
         ],
         autoplay: false,
-        onComplete: (anim) => {
+        onComplete: anim => {
             if (anim.direction === 'normal') {
                 element.style.display = 'none';
             }
@@ -224,27 +226,29 @@ export function fadeTo(element, config = {}) {
     const styles = getComputedStyle(element);
     const currentOpacity = parseFloat(styles.opacity) || 1;
 
-    return new DomAnimation( Object.assign({element}, config), {
+    return new DomAnimation( Object.assign({element}, {
+        duration, easing,
+    }, config, {
         keyframes: [
             { opacity: currentOpacity },
             { opacity: opacity }
         ],
         autoplay: false,
-        onStart: () => {
+        onStart: anim => {
             if (styles.display === 'none' && opacity > 0) {
                 element.style.display = display;
             }
 
             onStart(anim);
         },
-        onComplete: (anim) => {
+        onComplete: anim => {
             if (anim.direction === 'normal' && opacity <= 0) {
                 element.style.display = 'none';
             }
 
             onComplete(anim);
         }
-    });
+    }));
 }
 
 /**
@@ -274,12 +278,12 @@ export function fadeToggle(element, config = {}) {
     }
 
     const animation = isHidden
-        ? fadeShow(Object.assign({element}, config))
-        : fadeHide(Object.assign({element}, config));
+        ? fadeShow(element, Object.assign({duration, easing, display, onStart}, config))
+        : fadeHide(element, Object.assign({duration, easing, onComplete}, config));
 
     element._currentAnimation = animation;
 
-    return animation.resume().then((animInstance) => {
+    return animation.resume().then(animInstance => {
         if (element._currentAnimation === animation) {
             delete element._currentAnimation;
         }
@@ -311,7 +315,7 @@ export function slideShow(element, config = {}) {
     const paddingTop = parseFloat(styles.paddingTop) || 0;
     const paddingBottom = parseFloat(styles.paddingBottom) || 0;
 
-    return new DomAnimation(Object.assign({element}, config, {
+    return domAnimate(element, Object.assign({duration, easing}, config, {
         keyframes: [
             {
                 height: '0px',
@@ -327,12 +331,12 @@ export function slideShow(element, config = {}) {
             }
         ],
         autoplay: false,
-        onStart: (anim) => {
+        onStart: anim => {
             element.style.display = display;
 
             onStart(anim);
         },
-        onComplete: (anim) => {
+        onComplete: anim => {
             if (anim.direction === 'normal') {
                 element.style.height = '';
                 element.style.paddingTop = '';
@@ -342,7 +346,7 @@ export function slideShow(element, config = {}) {
 
             onComplete(anim);
         }
-    }));
+    } ) );
 }
 
 /**
@@ -365,7 +369,7 @@ export function slideHide(element, config = {}) {
     const paddingTop = parseFloat(styles.paddingTop) || 0;
     const paddingBottom = parseFloat(styles.paddingBottom) || 0;
 
-    return new DomAnimation(Object.assign({element}, config,{
+    return domAnimate(element, Object.assign({duration, easing}, config,{
         keyframes: [
             {
                 height: `${currentHeight}px`,
@@ -381,7 +385,7 @@ export function slideHide(element, config = {}) {
             }
         ],
         autoplay: false,
-        onComplete: (anim) => {
+        onComplete: anim => {
             if (anim.direction === 'normal') {
                 element.style.display = 'none';
                 element.style.height = '';
@@ -422,12 +426,12 @@ export function slideToggle(element, config = {}) {
     }
 
     const animation = isHidden
-        ? slideShow(Object.assign({element}, config))
-        : slideHide(Object.assign({element}, config));
+        ? slideShow(element, Object.assign({duration, easing, display, onStart}, config))
+        : slideHide(element, Object.assign({duration, easing, onComplete}, config));
 
     element._currentAnimation = animation;
 
-    return animation.resume().then((animInstance) => {
+    return animation.resume().then(animInstance => {
         if (element._currentAnimation === animation) {
             delete element._currentAnimation;
         }
@@ -452,13 +456,13 @@ export function scaleShow(element, config = {}) {
         onStart = () => {},
     } = config;
 
-    return new DomAnimation(Object.assign({element}, config,{
+    return domAnimate(element, Object.assign({duration, easing}, config,{
         keyframes: [
             { scale: '0', opacity: '0' },
             { scale: '1', opacity: '1' }
         ],
         autoplay: false,
-        onStart: (anim) => {
+        onStart: anim => {
             element.style.display = display;
             onStart(anim);
         }
@@ -480,13 +484,13 @@ export function scaleHide(element, config = {}) {
         onComplete = () => {}
     } = config;
 
-    return new DomAnimation(Object.assign({element}, config, {
+    return domAnimate(element, Object.assign({duration, easing}, config, {
         keyframes: [
             { scale: '1', opacity: '1' },
             { scale: '0', opacity: '0' }
         ],
         autoplay: false,
-        onComplete: (anim) => {
+        onComplete: anim => {
             if (anim.direction === 'normal') {
                 element.style.display = 'none';
             }
@@ -523,12 +527,12 @@ export function scaleToggle(element, config = {}) {
     }
 
     const animation = isHidden
-        ? scaleShow(Object.assign({element}, config))
-        : scaleHide(Object.assign({element}, config));
+        ? scaleShow(element, Object.assign({duration, easing, display, onStart}, config))
+        : scaleHide(element, Object.assign({duration, easing, onComplete}, config));
 
     element._currentAnimation = animation;
 
-    return animation.resume().then((animInstance) => {
+    return animation.resume().then(animInstance => {
         if (element._currentAnimation === animation) {
             delete element._currentAnimation;
         }
@@ -538,7 +542,7 @@ export function scaleToggle(element, config = {}) {
 
 /**
  * @param {Playble} playable
- * @param {Element} container
+ * @param {Window|HTMLElement} container
  * @return {(function(): void)|*}
  */
 export function useScrollAnimation(playable, container = window) {
@@ -622,7 +626,7 @@ export function useViewIntersection(targets, createAnimation, config = {}) {
         onLeave = null
     } = config;
 
-    const containerSequence = new Sequence();
+    const playableSequence = new Sequence();
 
     elements.forEach((element, index) => {
         const playable = createAnimation(element, index);
@@ -631,10 +635,10 @@ export function useViewIntersection(targets, createAnimation, config = {}) {
             throw new Error(`The callback 'createAnimation' must return an instance of Playable for element at index ${index}.`);
         }
 
-        containerSequence.add(playable, index * stagger);
+        playableSequence.add(playable, index * stagger);
     });
 
-    containerSequence.pause();
+    playableSequence.pause();
 
     const visibleElements = new Set();
     const visitedElements = new Set();
@@ -648,13 +652,13 @@ export function useViewIntersection(targets, createAnimation, config = {}) {
                 visitedElements.add(target);
 
                 if (toggle) {
-                    containerSequence.reverse('normal').resume();
+                    playableSequence.reverse('normal').resume();
                 } else {
-                    containerSequence.resume();
+                    playableSequence.resume();
                 }
 
                 if (typeof onEnter === 'function') {
-                    onEnter(entry, containerSequence);
+                    onEnter(entry, playableSequence);
                 }
 
                 if (once && !toggle) {
@@ -669,12 +673,12 @@ export function useViewIntersection(targets, createAnimation, config = {}) {
 
                 if (toggle) {
                     if (visibleElements.size === 0) {
-                        containerSequence.reverse('reverse').resume();
+                        playableSequence.reverse('reverse').resume();
                     }
                 }
 
                 if (typeof onLeave === 'function') {
-                    onLeave(entry, containerSequence);
+                    onLeave(entry, playableSequence);
                 }
             }
         });
