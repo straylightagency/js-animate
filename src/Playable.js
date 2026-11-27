@@ -261,18 +261,21 @@ export default class Playable {
     }
 
     /**
+     * @param {Boolean} reject
      * @returns {Playable}
      */
-    abort() {
+    abort(reject = true) {
         this.pause();
 
         if (typeof this.onAbort === 'function') {
             this.onAbort(this);
         }
 
-        if (this.#reject) {
+        if (this.#reject && reject) {
             const rejectFn = this.#reject;
+
             this.#cleanup();
+
             rejectFn(new DOMException('Aborted', 'AbortError'));
         }
 

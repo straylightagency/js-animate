@@ -116,6 +116,20 @@ export function stagger(targets, createAnimation, staggerDelay, from) {
     return playableSequence;
 }
 
+const activeAnimations = new WeakMap();
+
+/**
+ * @param {Element} element
+ */
+function interruptAnimation(element) {
+    const animation = activeAnimations.get(element);
+
+    if (animation) {
+        animation.interrupt();
+        activeAnimations.delete(element);
+    }
+}
+
 /**
  * @param {Element} element
  * @param {Object} config
@@ -126,11 +140,15 @@ export function stagger(targets, createAnimation, staggerDelay, from) {
  * @returns {DomAnimation}
  */
 export function fadeShow(element, config = {}) {
+    interruptAnimation( element );
+
     const {
+        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',
-        onStart = () => {}
+        onStart = () => {},
+        onComplete = () => {}
     } = config;
 
     return domAnimate(element, Object.assign({duration, easing}, config, {
@@ -138,11 +156,21 @@ export function fadeShow(element, config = {}) {
             { opacity: 0 },
             { opacity: 1 }
         ],
-        autoplay: false,
         onStart: anim => {
             element.style.display = display;
 
+            activeAnimations.set(element, anim);
+
             onStart(anim);
+        },
+        onComplete: anim => {
+            anim.waapiAnimation.cancel();
+
+            if (activeAnimations.get(element) === anim) {
+                activeAnimations.delete(element);
+            }
+
+            onComplete(anim);
         }
     }));
 }
@@ -156,10 +184,14 @@ export function fadeShow(element, config = {}) {
  * @returns {DomAnimation}
  */
 export function fadeHide(element, config = {}) {
+    interruptAnimation( element );
+
     const {
+        autoplay = true,
         duration = 300,
         easing = 'linear',
-        onComplete = () => {},
+        onStart = () => {},
+        onComplete = () => {}
     } = config;
 
     return domAnimate(element, Object.assign({duration, easing}, config, {
@@ -167,7 +199,11 @@ export function fadeHide(element, config = {}) {
             { opacity: 1 },
             { opacity: 0 }
         ],
-        autoplay: false,
+        onStart: anim => {
+            activeAnimations.set(element, anim);
+
+            onStart(anim);
+        },
         onComplete: anim => {
             if (anim.direction === 'normal') {
                 element.style.display = 'none';
@@ -190,7 +226,10 @@ export function fadeHide(element, config = {}) {
  * @returns {DomAnimation}
  */
 export function fadeTo(element, config = {}) {
+    interruptAnimation( element );
+
     const {
+        autoplay = true,
         duration = 300,
         opacity = 1,
         easing = 'linear',
@@ -209,17 +248,24 @@ export function fadeTo(element, config = {}) {
             { opacity: currentOpacity },
             { opacity: opacity }
         ],
-        autoplay: false,
         onStart: anim => {
             if (styles.display === 'none' && opacity > 0) {
                 element.style.display = display;
             }
+
+            activeAnimations.set(element, anim);
 
             onStart(anim);
         },
         onComplete: anim => {
             if (anim.direction === 'normal' && opacity <= 0) {
                 element.style.display = 'none';
+            }
+
+            anim.waapiAnimation.cancel();
+
+            if (activeAnimations.get(element) === anim) {
+                activeAnimations.delete(element);
             }
 
             onComplete(anim);
@@ -239,6 +285,7 @@ export function fadeTo(element, config = {}) {
  */
 export function fadeToggle(element, config = {}) {
     const {
+        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',
@@ -246,7 +293,7 @@ export function fadeToggle(element, config = {}) {
         onComplete = () => {}
     } = config;
 
-    const style = getComputedStyle(element);
+    const styles = getComputedStyle(element);
     const isHidden = style.display === 'none' || parseFloat(style.opacity) === 0;
 
     if (element._currentAnimation) {
@@ -265,20 +312,6 @@ export function fadeToggle(element, config = {}) {
         }
         return animInstance;
     });
-}
-
-const activeAnimations = new WeakMap();
-
-/**
- * @param {Element} element
- */
-function interruptAnimation(element) {
-    const animation = activeAnimations.get(element);
-
-    if (animation) {
-        animation.interrupt();
-        activeAnimations.delete(element);
-    }
 }
 
 /**
@@ -522,7 +555,6 @@ export function scaleShow(element, config = {}) {
             { scale: '0', opacity: '0' },
             { scale: '1', opacity: '1' }
         ],
-        autoplay: false,
         onStart: anim => {
             activeAnimations.set(element, anim);
 
@@ -599,6 +631,7 @@ export function scaleHide(element, config = {}) {
  */
 export function scaleToggle(element, config = {}) {
     const {
+        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',
@@ -606,7 +639,7 @@ export function scaleToggle(element, config = {}) {
         onComplete = () => {},
     } = config;
 
-    const style = getComputedStyle(element);
+    const styles = getComputedStyle(element);
     const isHidden = style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0';
 
     if (element._currentAnimation) {

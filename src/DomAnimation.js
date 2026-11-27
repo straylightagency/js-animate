@@ -263,12 +263,18 @@ export default class DomAnimation extends Playable {
     }
 
     /**
-     * @returns {Playable}
+     * @param {Number} localTime
+     * @return {void}
      */
+    evaluate(localTime) {
+        this.to(localTime);
+    }
+
     /**
+     * @param {Boolean} reject
      * @returns {DomAnimation}
      */
-    abort() {
+    abort(reject = true) {
         this.pause();
 
         if (this.waapiAnimation) {
@@ -279,7 +285,7 @@ export default class DomAnimation extends Playable {
             this.onAbort(this);
         }
 
-        if (this.#reject) {
+        if (this.#reject && reject) {
             const rejectFn = this.#reject;
 
             this.#clearPromiseHandles();
@@ -291,17 +297,10 @@ export default class DomAnimation extends Playable {
     }
 
     /**
-     * @param {Number} localTime
-     * @return {void}
-     */
-    evaluate(localTime) {
-        this.to(localTime);
-    }
-
-    /**
+     * @param {Boolean} reject
      * @returns {DomAnimation}
      */
-    interrupt() {
+    interrupt(reject = false) {
         if (this.waapiAnimation) {
             const styles = getComputedStyle(this.element);
 
@@ -318,7 +317,7 @@ export default class DomAnimation extends Playable {
             });
         }
 
-        return this.abort();
+        return this.abort( reject );
     }
 
     /**
