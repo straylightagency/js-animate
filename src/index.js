@@ -209,6 +209,12 @@ export function fadeHide(element, config = {}) {
                 element.style.display = 'none';
             }
 
+            anim.waapiAnimation.cancel();
+
+            if (activeAnimations.get(element) === anim) {
+                activeAnimations.delete(element);
+            }
+
             onComplete(anim);
         }
     }));
