@@ -245,7 +245,11 @@ export function fadeTo(element, config = {}) {
     } = config;
 
     const styles = getComputedStyle(element);
-    const currentOpacity = parseFloat(styles.opacity) || 1;
+
+    const parsedOpacity = Number.parseFloat(styles.opacity);
+    const currentOpacity = Number.isFinite(parsedOpacity)
+        ? parsedOpacity
+        : 1;
 
     return new DomAnimation( Object.assign({element}, {
         duration, easing,
@@ -291,7 +295,6 @@ export function fadeTo(element, config = {}) {
  */
 export function fadeToggle(element, config = {}) {
     const {
-        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',
@@ -506,7 +509,6 @@ export function slideHide(element, config = {}) {
  */
 export function slideToggle(element, config = {}) {
     const {
-        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',
@@ -637,7 +639,6 @@ export function scaleHide(element, config = {}) {
  */
 export function scaleToggle(element, config = {}) {
     const {
-        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',

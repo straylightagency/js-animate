@@ -37,6 +37,11 @@ export default class DomAnimation extends Playable {
     #promise = null;
 
     /**
+     * @type {null}
+     */
+    #abortHandler = null;
+
+    /**
      * @param {Object} config
      * @param {Element} config.element
      * @param {Array} config.keyframes
@@ -149,10 +154,7 @@ export default class DomAnimation extends Playable {
             this.#resolve = resolve;
             this.#reject = reject;
 
-            if (this.signal) {
-                const onAbort = () => this.abort();
-                this.signal.addEventListener('abort', onAbort, { once: true });
-            }
+            this.#registerAbortHandler();
 
             this.#syncPlaybackRate();
             this.waapiAnimation.play();
@@ -326,6 +328,7 @@ export default class DomAnimation extends Playable {
 
     /**
      * @private
+     * @return {void}
      */
     #syncPlaybackRate() {
         if (this.waapiAnimation) {
@@ -355,10 +358,44 @@ export default class DomAnimation extends Playable {
 
     /**
      * @private
+     * @return {void}
      */
     #clearPromiseHandles() {
         this.#resolve = null;
         this.#reject = null;
         this.#promise = null;
+
+        this.#removeAbortHandler();
+    }
+
+    /**
+     * @private
+     * @return {void}
+     */
+    #registerAbortHandler() {
+        if (!this.signal) return;
+
+        this.#abortHandler = () => this.abort();
+
+        this.signal.addEventListener(
+            'abort',
+            this.#abortHandler,
+            { once: true }
+        );
+    }
+
+    /**
+     * @private
+     * @return {void}
+     */
+    #removeAbortHandler() {
+        if (!this.signal || !this.#abortHandler) return;
+
+        this.signal.removeEventListener(
+            'abort',
+            this.#abortHandler
+        );
+
+        this.#abortHandler = null;
     }
 }
