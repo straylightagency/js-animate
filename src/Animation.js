@@ -8,38 +8,38 @@ import {getEasingFunction} from "./easing.js";
  */
 export default class Animation extends Playable {
     /**
-     * @type {number}
+     * @type {Number}
      */
     fromMs = 0;
 
     /**
-     * @type {number}
+     * @type {Number}
      */
     toMs = 0;
 
     /**
-     * @param {number} t
-     * @param {number} b
-     * @param {number} c
-     * @param {number} d
-     * @returns {number}
+     * @param {Number} t
+     * @param {Number} b
+     * @param {Number} c
+     * @param {Number} d
+     * @returns {Number}
      */
     easing = (t, b, c, d) => 0;
 
     /**
      * @param {number|{}} v
-     * @param {number} t
+     * @param {Number} t
      */
     update = (v, t) => {};
 
     /**
-     * @param {{}} config
+     * @param {Object} config
      * @param {number|{}} config.from
      * @param {number|{}} config.to
-     * @param {number} config.duration
-     * @param {string|function} config.easing
-     * @param {function} config.update
-     * @param {boolean} config.autoplay
+     * @param {Number} config.duration
+     * @param {String|Function} config.easing
+     * @param {Function} config.update
+     * @param {Boolean} config.autoplay
      */
     constructor(config) {
         super(config);
@@ -63,7 +63,7 @@ export default class Animation extends Playable {
     /**
      *
      * @param localTime
-     * @returns {void|function}
+     * @returns {void|Function}
      */
     evaluate(localTime) {
         const clampedTime = Math.max(0, Math.min(localTime, this.duration));

@@ -4,30 +4,6 @@ import Parallel from "./Parallel.js";
 import Sequence from "./Sequence.js";
 import DomAnimation from "./DomAnimation.js";
 
-/**
- * @param {Element} element
- * @returns {{height: number, width: number}}
- */
-function getElementSizing(element) {
-    const style = getComputedStyle(element);
-    if (style.display !== 'none') {
-        return { height: element.getBoundingClientRect().height, width: element.getBoundingClientRect().width };
-    }
-
-    element.style.visibility = 'hidden';
-    element.style.position = 'absolute';
-    element.style.display = 'block';
-
-    const height = element.getBoundingClientRect().height;
-    const width = element.getBoundingClientRect().width;
-
-    element.style.display = '';
-    element.style.position = '';
-    element.style.visibility = '';
-
-    return { height, width };
-}
-
 export {
     Animation,
     DomAnimation,
@@ -37,7 +13,7 @@ export {
 };
 
 /**
- * @param {{}} config
+ * @param {Object} config
  * @returns {Animation}
  */
 export function animate(config) {
@@ -46,7 +22,7 @@ export function animate(config) {
 
 /**
  * @param {HTMLElement} element
- * @param {{}} config
+ * @param {Object} config
  * @returns {DomAnimation}
  */
 export function domAnimate(element, config) {
@@ -54,8 +30,8 @@ export function domAnimate(element, config) {
 }
 
 /**
- * @param {[]} animations
- * @param {{}} config
+ * @param {Array} animations
+ * @param {Object} config
  * @returns {Sequence}
  */
 export function sequence(animations, config = {}) {
@@ -63,8 +39,8 @@ export function sequence(animations, config = {}) {
 }
 
 /**
- * @param {[]} animations
- * @param {{}} config
+ * @param {Array} animations
+ * @param {Object} config
  * @returns {Parallel}
  */
 export function parallel(animations, config = {}) {
@@ -72,7 +48,7 @@ export function parallel(animations, config = {}) {
 }
 
 /**
- * @param duration
+ * @param {Number} duration
  * @returns {Animation}
  */
 export function wait(duration) {
@@ -87,7 +63,7 @@ export function wait(duration) {
 
 /**
  * @param {Playable} playable
- * @param {number} delayMs
+ * @param {Number} delayMs
  * @returns {Sequence}
  */
 export function delay(playable, delayMs) {
@@ -103,8 +79,8 @@ export function delay(playable, delayMs) {
 /**
  * @param {Array|NodeList} targets
  * @param {Function} createAnimation
- * @param {number} staggerDelay
- * @param {string: 'start' | 'end' | 'center'} from
+ * @param {Number} staggerDelay
+ * @param {String: 'start' | 'end' | 'center'} from
  */
 export function stagger(targets, createAnimation, staggerDelay, from) {
     let elements = [];
@@ -142,10 +118,10 @@ export function stagger(targets, createAnimation, staggerDelay, from) {
 
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
+ * @param {String} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @returns {DomAnimation}
  */
@@ -173,9 +149,9 @@ export function fadeShow(element, config = {}) {
 
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
@@ -204,11 +180,11 @@ export function fadeHide(element, config = {}) {
 
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {number} [config.opacity=1]
- * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {Number} [config.opacity=1]
+ * @param {String} [config.easing='linear']
+ * @param {String} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
@@ -253,10 +229,10 @@ export function fadeTo(element, config = {}) {
 
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
+ * @param {String} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
@@ -291,18 +267,35 @@ export function fadeToggle(element, config = {}) {
     });
 }
 
+const activeAnimations = new WeakMap();
+
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
+ */
+function interruptAnimation(element) {
+    const animation = activeAnimations.get(element);
+
+    if (animation) {
+        animation.interrupt();
+        activeAnimations.delete(element);
+    }
+}
+
+/**
+ * @param {Element} element
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
+ * @param {String} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
- * @returns {DomAnimation}
+ * @returns {Object}
  */
 export function slideShow(element, config = {}) {
+    interruptAnimation( element );
+
     const {
+        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',
@@ -310,12 +303,54 @@ export function slideShow(element, config = {}) {
         onComplete = () => {}
     } = config;
 
-    const styles = getComputedStyle(element);
-    const targetHeight = getElementSizing(element).height;
-    const paddingTop = parseFloat(styles.paddingTop) || 0;
-    const paddingBottom = parseFloat(styles.paddingBottom) || 0;
+    const properties = [
+        'height',
+        'padding-top',
+        'padding-bottom',
+        'overflow',
+        'display',
+        'position',
+        'visibility'
+    ];
 
-    return domAnimate(element, Object.assign({duration, easing}, config, {
+    const styles = getComputedStyle(element);
+
+    const savedStyles = properties.map(property => ({
+        property,
+        value: element.style.getPropertyValue(property),
+        priority: element.style.getPropertyPriority(property)
+    }));
+
+    let targetHeight;
+    let paddingTop;
+    let paddingBottom;
+
+    try {
+        element.style.height = '';
+        element.style.paddingTop = '';
+        element.style.paddingBottom = '';
+        element.style.overflow = '';
+
+        if (styles.display === 'none') {
+            element.style.visibility = 'hidden';
+            element.style.position = 'absolute';
+            element.style.display = display;
+        }
+
+        targetHeight = element.getBoundingClientRect().height;
+        paddingTop = parseFloat(styles.paddingTop) || 0;
+        paddingBottom = parseFloat(styles.paddingBottom) || 0;
+    } finally {
+        savedStyles.forEach(({property, value, priority}) => {
+            if (value) {
+                element.style.setProperty(property, value, priority);
+            } else {
+                element.style.removeProperty(property);
+            }
+        });
+    }
+
+    return domAnimate(element, Object.assign({autoplay, duration, easing}, config, {
         keyframes: [
             {
                 height: '0px',
@@ -330,8 +365,9 @@ export function slideShow(element, config = {}) {
                 overflow: 'hidden'
             }
         ],
-        autoplay: false,
         onStart: anim => {
+            activeAnimations.set(element, anim);
+
             element.style.display = display;
 
             onStart(anim);
@@ -344,24 +380,34 @@ export function slideShow(element, config = {}) {
                 element.style.overflow = '';
             }
 
+            anim.waapiAnimation.cancel();
+
+            if (activeAnimations.get(element) === anim) {
+                activeAnimations.delete(element);
+            }
+
             onComplete(anim);
         }
-    } ) );
+    }));
 }
 
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
  * @param {Function} [config.onComplete=function()]
- * @returns {DomAnimation}
+ * @returns {Object}
  */
 export function slideHide(element, config = {}) {
+    interruptAnimation( element );
+
     const {
+        autoplay = true,
         duration = 300,
         easing = 'linear',
-        onComplete = () => {}
+        onStart = () => {},
+        onComplete = () => {},
     } = config;
 
     const styles = getComputedStyle(element);
@@ -369,7 +415,7 @@ export function slideHide(element, config = {}) {
     const paddingTop = parseFloat(styles.paddingTop) || 0;
     const paddingBottom = parseFloat(styles.paddingBottom) || 0;
 
-    return domAnimate(element, Object.assign({duration, easing}, config,{
+    return domAnimate(element, Object.assign({autoplay, duration, easing}, config,{
         keyframes: [
             {
                 height: `${currentHeight}px`,
@@ -384,7 +430,11 @@ export function slideHide(element, config = {}) {
                 overflow: 'hidden'
             }
         ],
-        autoplay: false,
+        onStart: anim => {
+            activeAnimations.set(element, anim);
+
+            onStart(anim);
+        },
         onComplete: anim => {
             if (anim.direction === 'normal') {
                 element.style.display = 'none';
@@ -394,6 +444,12 @@ export function slideHide(element, config = {}) {
                 element.style.overflow = '';
             }
 
+            anim.waapiAnimation.cancel();
+
+            if (activeAnimations.get(element) === anim) {
+                activeAnimations.delete(element);
+            }
+
             onComplete(anim);
         }
     }));
@@ -401,16 +457,17 @@ export function slideHide(element, config = {}) {
 
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
+ * @param {String} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
  */
 export function slideToggle(element, config = {}) {
     const {
+        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',
@@ -418,16 +475,16 @@ export function slideToggle(element, config = {}) {
         onComplete = () => {}
     } = config;
 
-    const style = getComputedStyle(element);
-    const isHidden = style.display === 'none';
+    const styles = getComputedStyle(element);
+    const isHidden = styles.display === 'none';
 
     if (element._currentAnimation) {
         element._currentAnimation.abort();
     }
 
     const animation = isHidden
-        ? slideShow(element, Object.assign({duration, easing, display, onStart}, config))
-        : slideHide(element, Object.assign({duration, easing, onComplete}, config));
+        ? slideShow(element, Object.assign({autoplay, duration, easing, display, onStart}, config))
+        : slideHide(element, Object.assign({autoplay, duration, easing, onComplete}, config));
 
     element._currentAnimation = animation;
 
@@ -441,58 +498,43 @@ export function slideToggle(element, config = {}) {
 
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
+ * @param {String} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @returns {DomAnimation}
  */
 export function scaleShow(element, config = {}) {
+    interruptAnimation( element );
+
     const {
+        autoplay = true,
         duration = 300,
         easing = 'linear',
         display = 'block',
         onStart = () => {},
+        onComplete = () => {},
     } = config;
 
-    return domAnimate(element, Object.assign({duration, easing}, config,{
+    return domAnimate(element, Object.assign({autoplay, duration, easing}, config,{
         keyframes: [
             { scale: '0', opacity: '0' },
             { scale: '1', opacity: '1' }
         ],
         autoplay: false,
         onStart: anim => {
+            activeAnimations.set(element, anim);
+
             element.style.display = display;
+
             onStart(anim);
-        }
-    }));
-}
-
-/**
- * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
- * @param {Function} [config.onComplete=function()]
- * @returns {DomAnimation}
- */
-export function scaleHide(element, config = {}) {
-    const {
-        duration = 300,
-        easing = 'linear',
-        onComplete = () => {}
-    } = config;
-
-    return domAnimate(element, Object.assign({duration, easing}, config, {
-        keyframes: [
-            { scale: '1', opacity: '1' },
-            { scale: '0', opacity: '0' }
-        ],
-        autoplay: false,
+        },
         onComplete: anim => {
-            if (anim.direction === 'normal') {
-                element.style.display = 'none';
+            anim.waapiAnimation.cancel();
+
+            if (activeAnimations.get(element) === anim) {
+                activeAnimations.delete(element);
             }
 
             onComplete(anim);
@@ -502,10 +544,55 @@ export function scaleHide(element, config = {}) {
 
 /**
  * @param {Element} element
- * @param {{}} config
- * @param {number} [config.duration=300]
- * @param {string} [config.easing='linear']
- * @param {string} [config.display='block']
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
+ * @param {Function} [config.onComplete=function()]
+ * @returns {DomAnimation}
+ */
+export function scaleHide(element, config = {}) {
+    interruptAnimation( element );
+
+    const {
+        autoplay = true,
+        duration = 300,
+        easing = 'linear',
+        onStart = () => {},
+        onComplete = () => {}
+    } = config;
+
+    return domAnimate(element, Object.assign({autoplay, duration, easing}, config, {
+        keyframes: [
+            { scale: '1', opacity: '1' },
+            { scale: '0', opacity: '0' }
+        ],
+        onStart: anim => {
+            activeAnimations.set(element, anim);
+
+            onStart(anim);
+        },
+        onComplete: anim => {
+            if (anim.direction === 'normal') {
+                element.style.display = 'none';
+            }
+
+            anim.waapiAnimation.cancel();
+
+            if (activeAnimations.get(element) === anim) {
+                activeAnimations.delete(element);
+            }
+
+            onComplete(anim);
+        }
+    }));
+}
+
+/**
+ * @param {Element} element
+ * @param {Object} config
+ * @param {Number} [config.duration=300]
+ * @param {String} [config.easing='linear']
+ * @param {String} [config.display='block']
  * @param {Function} [config.onStart=function()]
  * @param {Function} [config.onComplete=function()]
  * @returns {DomAnimation}
@@ -582,13 +669,13 @@ export function useScrollAnimation(playable, container = window) {
 
 /**
  * @param {HTMLElement|Element|NodeList|Array} targets
- * @param {Playable|function} createAnimation
- * @param {{}} config
- * @param {number|number[]} [config.threshold=0.2]
- * @param {string} [config.rootMargin='0px']
+ * @param {Playable|Function} createAnimation
+ * @param {Object} config
+ * @param {Number|Number[]} [config.threshold=0.2]
+ * @param {String} [config.rootMargin='0px']
  * @param {Element|null} [config.root=null]
- * @param {boolean} [config.once=true]
- * @param {boolean} [config.toggle=false]
+ * @param {Boolean} [config.once=true]
+ * @param {Boolean} [config.toggle=false]
  * @param {function(IntersectionObserverEntry, Playable): void} [config.onEnter]
  * @param {function(IntersectionObserverEntry, Playable): void} [config.onLeave]
  * @returns {function(): void}

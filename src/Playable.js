@@ -1,4 +1,5 @@
 const EPSILON = 0.001;
+
 /**
  * Playable class handling animations
  *
@@ -6,97 +7,97 @@ const EPSILON = 0.001;
  */
 export default class Playable {
     /**
-     * @type {number}
+     * @type {Number}
      */
     timing = 0;
 
     /**
-     * @type {number}
+     * @type {Number}
      */
     duration = 0;
 
     /**
-     * @type {number}
+     * @type {Number}
      */
     delay = 0;
 
     /**
-     * @type {string}
+     * @type {String}
      */
     direction = 'normal';
 
     /**
-     * @type {number}
+     * @type {Number}
      */
     #timeScale = 1;
 
     /**
-     * @type {boolean}
+     * @type {Boolean}
      */
     running = false;
 
     /**
-     * @type {boolean}
+     * @type {Boolean}
      */
     looping = false;
 
     /**
-     * @type {boolean}
+     * @type {Boolean}
      */
     alternate = false;
 
     /**
-     * @type {boolean}
+     * @type {Boolean}
      */
     controlledBySequence = false;
 
     /**
-     * @type {null|number}
+     * @type {null|Number}
      */
     lastTimestamp = null;
 
     /**
-     * @type {null|number}
+     * @type {null|Number}
      */
     rafId = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     onStart = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     onUpdate = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     onComplete = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     onPause = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     onAbort = null;
 
     /**
-     * @type {boolean}
+     * @type {Boolean}
      */
     hasStarted = false;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     #resolve = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     #reject = null;
 
@@ -106,7 +107,7 @@ export default class Playable {
     #promise = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     #abortHandler = null;
 
@@ -116,7 +117,7 @@ export default class Playable {
     signal = null;
 
     /**
-     * @param {{}} config
+     * @param {Object} config
      */
     constructor(config = {}) {
         const { duration = 0, delay = 0, direction = 'normal', timeScale = 1,
@@ -145,14 +146,14 @@ export default class Playable {
     }
 
     /**
-     * @return {number}
+     * @return {Number}
      */
     get timeScale() {
         return this.#timeScale;
     }
 
     /**
-     * @param {number} scale
+     * @param {Number} scale
      * @return {Playable}
      */
     setTimeScale(scale) {
@@ -246,7 +247,7 @@ export default class Playable {
     }
 
     /**
-     * @param {null|string} direction
+     * @param {String: 'normal'|'reverse'} [direction]
      * @returns {Playable}
      */
     reverse(direction = null) {
@@ -279,7 +280,7 @@ export default class Playable {
     }
 
     /**
-     * @param {number} timeMs
+     * @param {Number} timeMs
      * @returns {Playable}
      */
     to(timeMs) {
@@ -363,8 +364,8 @@ export default class Playable {
     }
 
     /**
-     * @param {number} localTime
-     * @return {void|function}
+     * @param {Number} localTime
+     * @return {void|Function}
      */
     evaluate(localTime) {
         throw new Error("Method `evaluate` must be herited.");

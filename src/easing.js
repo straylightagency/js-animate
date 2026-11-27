@@ -1,8 +1,8 @@
 import {functions} from "./easing/index.js";
 
 /**
- * @param easing
- * @returns {*|(function(*, *, *, *): *)}
+ * @param {String|Function} easing
+ * @returns {any|(function(*, *, *, *): *)}
  */
 export function getEasingFunction(easing) {
     if ( typeof easing === "function" ) {

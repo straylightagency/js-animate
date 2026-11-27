@@ -8,13 +8,13 @@ import Animation from "./Animation.js";
  */
 export default class Sequence extends Playable {
     /**
-     * @type {Array<{item: Playable, startTime: number, endTime: number}>}
+     * @type {Array<{item: Playable, startTime: number, endTime: Number}>}
      */
     items = [];
 
     /**
      * @param {Array<Playable|{}>} animations
-     * @param {{}} [config={}]
+     * @param {Object} [config={}]
      */
     constructor(animations = [], config = {}) {
         super(config);
@@ -27,7 +27,7 @@ export default class Sequence extends Playable {
 
     /**
      * @param {Playable|{}} animation
-     * @param {null|string|number} position
+     * @param {null|string|Number} position
      * @returns {Sequence}
      */
     add(animation, position = null) {
@@ -76,7 +76,7 @@ export default class Sequence extends Playable {
 
     /**
      * @param {Playable|{}} animation
-     * @param {number} timeMs
+     * @param {Number} timeMs
      * @returns {Sequence}
      */
     addAt(animation, timeMs) {
@@ -91,7 +91,7 @@ export default class Sequence extends Playable {
     }
 
     /**
-     * @returns {*}
+     * @returns {any}
      */
     start() {
         this.recalculateDuration();
@@ -103,7 +103,7 @@ export default class Sequence extends Playable {
     }
 
     /**
-     * @param {'normal'|'reverse'} [direction]
+     * @param {String: 'normal'|'reverse'} [direction]
      * @returns {Sequence}
      */
     reverse(direction) {
@@ -123,7 +123,7 @@ export default class Sequence extends Playable {
     }
 
     /**
-     * @param {number} scale
+     * @param {Number} scale
      * @returns {Sequence}
      */
     setTimeScale(scale) {
@@ -137,7 +137,7 @@ export default class Sequence extends Playable {
     }
 
     /**
-     * @param {number} globalTime
+     * @param {Number} globalTime
      */
     evaluate(globalTime) {
         const itemsToEvaluate = this.direction === 'reverse'

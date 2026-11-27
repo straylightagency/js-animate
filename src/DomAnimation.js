@@ -22,12 +22,12 @@ export default class DomAnimation extends Playable {
     waapiAnimation = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     #resolve = null;
 
     /**
-     * @type {null|function}
+     * @type {null|Function}
      */
     #reject = null;
 
@@ -37,14 +37,14 @@ export default class DomAnimation extends Playable {
     #promise = null;
 
     /**
-     * @param {{}} config
+     * @param {Object} config
      * @param {Element} config.element
      * @param {Array} config.keyframes
-     * @param {number} config.duration
-     * @param {number} [config.delay=0]
-     * @param {string} [config.easing='linear']
-     * @param {boolean} [config.autoplay=true]
-     * @param {number} [config.timeScale=1]
+     * @param {Number} config.duration
+     * @param {Number} [config.delay=0]
+     * @param {String} [config.easing='linear']
+     * @param {Boolean} [config.autoplay=true]
+     * @param {Number} [config.timeScale=1]
      * @param {'normal'|'reverse'} [config.direction='normal']
      */
     constructor(config) {
@@ -113,7 +113,7 @@ export default class DomAnimation extends Playable {
     }
 
     /**
-     * @param {number} scale
+     * @param {Number} scale
      * @returns {DomAnimation}
      */
     setTimeScale(scale) {
@@ -213,7 +213,7 @@ export default class DomAnimation extends Playable {
     }
 
     /**
-     * @param {number} timeMs
+     * @param {Number} timeMs
      * @returns {DomAnimation}
      */
     to(timeMs) {
@@ -265,16 +265,33 @@ export default class DomAnimation extends Playable {
     /**
      * @returns {Playable}
      */
+    /**
+     * @returns {DomAnimation}
+     */
     abort() {
+        this.pause();
+
         if (this.waapiAnimation) {
             this.waapiAnimation.cancel();
         }
 
-        return super.abort();
+        if (typeof this.onAbort === 'function') {
+            this.onAbort(this);
+        }
+
+        if (this.#reject) {
+            const rejectFn = this.#reject;
+
+            this.#clearPromiseHandles();
+
+            rejectFn(new DOMException('Aborted', 'AbortError'));
+        }
+
+        return this;
     }
 
     /**
-     * @param {number} localTime
+     * @param {Number} localTime
      * @return {void}
      */
     evaluate(localTime) {
@@ -282,7 +299,7 @@ export default class DomAnimation extends Playable {
     }
 
     /**
-     * @return {Playable}
+     * @returns {DomAnimation}
      */
     interrupt() {
         if (this.waapiAnimation) {
@@ -299,11 +316,9 @@ export default class DomAnimation extends Playable {
             properties.forEach(property => {
                 this.element.style[property] = styles[property];
             });
-
-            this.waapiAnimation.cancel();
         }
 
-        return super.abort();
+        return this.abort();
     }
 
     /**

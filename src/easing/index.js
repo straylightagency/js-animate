@@ -3,44 +3,44 @@
  */
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeLinear(t, b, c, d) {
     return c * t / d + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInQuad(t, b, c, d) {
     return c * (t /= d) * t + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutQuad(t, b, c, d) {
     return -c * (t /= d) * (t - 2) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutQuad(t, b, c, d) {
     if ((t /= d / 2) < 1) return c / 2 * t * t + b;
@@ -48,66 +48,66 @@ export function easeInOutQuad(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInSine(t, b, c, d) {
     return -c * Math.cos(t / d * (Math.PI / 2)) + c + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutSine(t, b, c, d) {
     return c * Math.sin(t / d * (Math.PI / 2)) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutSine(t, b, c, d) {
     return -c / 2 * (Math.cos(Math.PI * t / d) - 1) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInExpo(t, b, c, d) {
     return (t === 0) ? b : c * Math.pow(2, 10 * (t / d - 1)) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutExpo(t, b, c, d) {
     return (t === d) ? b + c : c * (-Math.pow(2, -10 * t / d) + 1) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutExpo(t, b, c, d) {
     if (t === 0) return b;
@@ -117,33 +117,33 @@ export function easeInOutExpo(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInCirc(t, b, c, d) {
     return -c * (Math.sqrt(1 - (t /= d) * t) - 1) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutCirc(t, b, c, d) {
     return c * Math.sqrt(1 - (t = t / d - 1) * t) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutCirc(t, b, c, d) {
     if ((t /= d / 2) < 1) return -c / 2 * (Math.sqrt(1 - t * t) - 1) + b;
@@ -151,33 +151,33 @@ export function easeInOutCirc(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInCubic(t, b, c, d) {
     return c * (t /= d) * t * t + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutCubic(t, b, c, d) {
     return c * ((t = t / d - 1) * t * t + 1) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutCubic(t, b, c, d) {
     if ((t /= d / 2) < 1) return c / 2 * t * t * t + b;
@@ -185,33 +185,33 @@ export function easeInOutCubic(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInQuart(t, b, c, d) {
     return c * (t /= d) * t * t * t + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutQuart(t, b, c, d) {
     return -c * ((t = t / d - 1) * t * t * t - 1) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutQuart(t, b, c, d) {
     if ((t /= d / 2) < 1) return c / 2 * t * t * t * t + b;
@@ -219,33 +219,33 @@ export function easeInOutQuart(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInQuint(t, b, c, d) {
     return c * (t /= d) * t * t * t * t + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutQuint(t, b, c, d) {
     return c * ((t = t / d - 1) * t * t * t * t + 1) + b;
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutQuint(t, b, c, d) {
     if ((t /= d / 2) < 1) return c / 2 * t * t * t * t * t + b;
@@ -253,11 +253,11 @@ export function easeInOutQuint(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInElastic(t, b, c, d) {
     let s = 1.70158;
@@ -275,11 +275,11 @@ export function easeInElastic(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutElastic(t, b, c, d) {
     let s = 1.70158;
@@ -297,11 +297,11 @@ export function easeOutElastic(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutElastic(t, b, c, d) {
     let s = 1.70158;
@@ -320,11 +320,11 @@ export function easeInOutElastic(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInBack(t, b, c, d) {
     const s = 1.70158;
@@ -332,11 +332,11 @@ export function easeInBack(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeOutBack(t, b, c, d) {
     const s = 1.70158;
@@ -344,11 +344,11 @@ export function easeOutBack(t, b, c, d) {
 }
 
 /**
- * @param t {number}
- * @param b {number}
- * @param c {number}
- * @param d {number}
- * @returns {*}
+ * @param {Number} t
+ * @param {Number} b
+ * @param {Number} c
+ * @param {Number} d
+ * @returns {any}
  */
 export function easeInOutBack(t, b, c, d) {
     let s = 1.70158;

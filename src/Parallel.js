@@ -2,13 +2,13 @@ import Playable from "./Playable.js";
 
 export default class Parallel extends Playable {
     /**
-     * @type {[]}
+     * @type {Array}
      */
     items = [];
 
     /**
-     * @param {[]} animations
-     * @param {{}} config
+     * @param {Array} animations
+     * @param {Object} config
      */
     constructor(animations = [], config = {}) {
         config.duration = 0;
@@ -49,7 +49,7 @@ export default class Parallel extends Playable {
     }
 
     /**
-     * @param {number} scale
+     * @param {Number} scale
      * @returns {this}
      */
     setTimeScale(scale) {
@@ -81,7 +81,7 @@ export default class Parallel extends Playable {
     }
 
     /**
-     * @param {number} localTime
+     * @param {Number} localTime
      */
     evaluate(localTime) {
         for (const item of this.items) {
