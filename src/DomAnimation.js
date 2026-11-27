@@ -293,6 +293,10 @@ export default class DomAnimation extends Playable {
             rejectFn(new DOMException('Aborted', 'AbortError'));
         }
 
+        if ( ! reject ) {
+            this.#clearPromiseHandles();
+        }
+
         return this;
     }
 

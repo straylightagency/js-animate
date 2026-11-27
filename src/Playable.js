@@ -279,6 +279,10 @@ export default class Playable {
             rejectFn(new DOMException('Aborted', 'AbortError'));
         }
 
+        if ( ! reject ) {
+            this.#cleanup();
+        }
+
         return this;
     }
 
